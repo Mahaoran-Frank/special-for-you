@@ -59,6 +59,8 @@ export default function InvitationExperience() {
   const [submitted, setSubmitted] = useState(false);
   const [sendError, setSendError] = useState(false);
   const [clientKey, setClientKey] = useState("");
+  const [runawayCount, setRunawayCount] = useState(0);
+  const [runawayOffset, setRunawayOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     setClientKey(getClientKey());
@@ -79,6 +81,17 @@ export default function InvitationExperience() {
     go(-1);
     if (!clientKey) return;
     await fetch("/api/submissions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientKey, invitationStatus: "暂未继续" }) }).catch(() => undefined);
+  }
+
+  function dodgeDeferredButton(event: React.PointerEvent<HTMLButtonElement>) {
+    if (runawayCount >= 3) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const desktopStops = [{ x: 76, y: -42 }, { x: -62, y: 48 }, { x: 58, y: 58 }];
+    const mobileStops = [{ x: 52, y: -34 }, { x: -48, y: 38 }, { x: 44, y: 46 }];
+    const stops = window.innerWidth <= 760 ? mobileStops : desktopStops;
+    setRunawayOffset(stops[runawayCount]);
+    setRunawayCount((count) => count + 1);
   }
 
   function toggleActivity(name: string) {
@@ -122,7 +135,7 @@ export default function InvitationExperience() {
       <section className={`invite-card step-${step}`}>
         <Progress step={step} />
         {step === 0 && <div className="opening page-enter">
-          <div className="opening-copy"><span className="eyebrow">A LITTLE NOTE FOR YOU</span><h1>给特别的你<span className="title-dot">。</span></h1><p>有件事想认真，<br />但又不想太严肃地问你。</p><p className="soft-copy">最近发现，有些事情好像更适合和你一起做。</p><div className="actions"><button className="primary-button" onClick={() => go(1)}>看看是什么 <span>→</span></button><button className="text-button" onClick={defer}>现在不太方便</button></div></div>
+          <div className="opening-copy"><span className="eyebrow">A LITTLE NOTE FOR YOU</span><h1>给特别的你<span className="title-dot">。</span></h1><p>有件事想认真，<br />但又不想太严肃地问你。</p><p className="soft-copy">最近发现，有些事情好像更适合和你一起做。</p><div className="actions"><button className="primary-button" onClick={() => go(1)}>看看是什么 <span>→</span></button><button className="text-button runaway-button" style={{ transform: `translate(${runawayOffset.x}px, ${runawayOffset.y}px) rotate(${runawayCount % 2 ? 2 : -1}deg)` }} onPointerEnter={(event) => event.pointerType === "mouse" && dodgeDeferredButton(event)} onPointerDown={(event) => event.pointerType !== "mouse" && dodgeDeferredButton(event)} onClick={(event) => { if (runawayCount < 3) event.preventDefault(); else defer(); }}>现在不太方便</button></div></div>
           <Character />
         </div>}
         {step === -1 && <div className="center-page page-enter"><div className="tiny-envelope">♡</div><span className="eyebrow">TAKE YOUR TIME</span><h2>没关系。</h2><p>等你觉得合适的时候，<br />再慢慢看也可以。</p><p className="soft-copy">这个邀请不会过期。</p><button className="secondary-button" onClick={() => undefined}>先放在这里</button></div>}

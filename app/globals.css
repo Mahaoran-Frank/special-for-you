@@ -33,6 +33,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px so
 .secondary-button { background:#fff; border:1px solid var(--line); }
 .secondary-button:hover,.back-button:hover { background:#fff5f5; }
 .text-button,.back-button { background:transparent; color:var(--muted); padding:12px 8px; }
+.runaway-button { position:relative;z-index:3;will-change:transform;transition:transform .24s cubic-bezier(.2,.85,.25,1.15),color .2s ease;white-space:nowrap; }
+.runaway-button:hover { color:var(--deep); }
 .character-wrap { position:relative; width:min(510px,100%); justify-self:center; animation:float 5s ease-in-out infinite; }
 .character-wrap img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:50% 48% 52% 46%; filter:drop-shadow(0 24px 26px rgba(165,105,117,.13)); }
 .character-wrap.small { width:clamp(240px,32vw,360px); }
