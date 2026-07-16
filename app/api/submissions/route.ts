@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { isDemoMode } from "../../../lib/runtime-mode";
 
 type Submission = {
   clientKey?: string;
@@ -31,6 +32,9 @@ async function ensureTable() {
 }
 
 export async function POST(request: Request) {
+  if (isDemoMode()) {
+    return Response.json({ error: "演示模式不会保存数据。" }, { status: 403 });
+  }
   try {
     const body = (await request.json()) as Submission;
     if (!body.clientKey || !body.invitationStatus) {

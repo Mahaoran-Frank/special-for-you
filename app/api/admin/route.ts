@@ -1,6 +1,10 @@
 import { env } from "cloudflare:workers";
+import { isDemoMode } from "../../../lib/runtime-mode";
 
 export async function POST(request: Request) {
+  if (isDemoMode()) {
+    return Response.json({ error: "演示模式不提供后台。" }, { status: 404 });
+  }
   const { password } = (await request.json()) as { password?: string };
   if (!password || password !== env.ADMIN_PASSWORD) {
     return Response.json({ error: "密码不对，再想想看。" }, { status: 401 });

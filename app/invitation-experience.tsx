@@ -40,7 +40,7 @@ function Progress({ step }: { step: number }) {
   return <div className="progress" aria-label={`第 ${step - 1} 步，共 5 步`}><span style={{ width: `${((step - 1) / 5) * 100}%` }} /></div>;
 }
 
-export default function InvitationExperience() {
+export default function InvitationExperience({ demoMode = false }: { demoMode?: boolean }) {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -52,17 +52,18 @@ export default function InvitationExperience() {
   const suppressRunawayClickRef = useRef(false);
 
   useEffect(() => {
+    if (demoMode) return;
     const timeout = window.setTimeout(() => {
       setClientKey(getClientKey());
       const saved = localStorage.getItem("special-invite-draft");
       if (saved) try { setDraft({ ...emptyDraft, ...JSON.parse(saved) }); } catch { /* ignore invalid local draft */ }
     }, 0);
     return () => window.clearTimeout(timeout);
-  }, []);
+  }, [demoMode]);
 
   useEffect(() => {
-    if (clientKey) localStorage.setItem("special-invite-draft", JSON.stringify(draft));
-  }, [draft, clientKey]);
+    if (!demoMode && clientKey) localStorage.setItem("special-invite-draft", JSON.stringify(draft));
+  }, [draft, clientKey, demoMode]);
 
   const patch = (next: Partial<Draft>) => setDraft((current) => ({ ...current, ...next }));
   const go = (next: number) => { setStep(next); window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -70,7 +71,7 @@ export default function InvitationExperience() {
 
   async function defer() {
     go(-1);
-    if (!clientKey) return;
+    if (demoMode || !clientKey) return;
     await fetch("/api/submissions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientKey, invitationStatus: "暂未继续" }) }).catch(() => undefined);
   }
 
@@ -80,6 +81,13 @@ export default function InvitationExperience() {
     setRunawayCount(0);
     setRunawayOffset({ x: 0, y: 0 });
     go(0);
+  }
+
+  function restartDemo() {
+    setDraft(emptyDraft);
+    setIsSubmitting(false);
+    setSendError(false);
+    returnToOpening();
   }
 
   function dodgeDeferredButton(event: React.PointerEvent<HTMLButtonElement>, suppressNextClick = false) {
@@ -107,6 +115,10 @@ export default function InvitationExperience() {
     setIsSubmitting(true);
     setSendError(false);
     go(7);
+    if (demoMode) {
+      window.setTimeout(() => go(8), 900);
+      return;
+    }
     try {
       const response = await fetch("/api/submissions", {
         method: "POST",
@@ -136,6 +148,7 @@ export default function InvitationExperience() {
     <main className="site-shell">
       <div className="ambient a-one" /><div className="ambient a-two" />
       <section className={`invite-card step-${step}`}>
+        {demoMode && <div className="demo-badge" role="status">演示模式 · 不会保存任何内容</div>}
         <Progress step={step} />
         {step === 0 && <div className="opening page-enter">
           <div className="opening-copy"><span className="eyebrow">{config.opening.eyebrow}</span><h1>{config.opening.title}<span className="title-dot">。</span></h1><p className="preline">{config.opening.lead}</p><p className="soft-copy">{config.opening.supporting}</p><p className="nervous-note">{config.opening.nervousNote}</p><div className="actions"><button className="primary-button" onClick={() => go(1)}>{config.opening.openButton} <span>→</span></button><button className="text-button runaway-button" style={{ transform: `translate(${runawayOffset.x}px, ${runawayOffset.y}px) rotate(${runawayCount % 2 ? 2 : -1}deg)` }} onPointerEnter={(event) => event.pointerType === "mouse" && dodgeDeferredButton(event)} onPointerDown={(event) => event.pointerType !== "mouse" && dodgeDeferredButton(event, true)} onClick={(event) => { if (suppressRunawayClickRef.current) { suppressRunawayClickRef.current = false; event.preventDefault(); return; } if (runawayCountRef.current < config.behavior.runawayAttempts) event.preventDefault(); else defer(); }}>{config.opening.deferButton}</button></div></div>
@@ -165,7 +178,7 @@ export default function InvitationExperience() {
           <Summary label="补充想法" value={draft.message || "没有补充，留一点空白也很好。"} onEdit={() => go(5)} />
         </div><div className="form-actions"><button className="secondary-button" onClick={() => go(5)}>我再改一改</button><button className="primary-button" onClick={submit} disabled={isSubmitting}>{isSubmitting ? "正在保存…" : config.confirmation.submitButton} <span>→</span></button></div></div>}
         {step === 7 && <div className="center-page sending-page page-enter"><div className="envelope-animation"><span>♥</span></div><h2>{sendError ? "好像没有成功送达。" : "正在把你的选择送过去…"}</h2>{sendError ? <div className="actions"><button className="primary-button" onClick={submit}>再试一次</button><button className="secondary-button" onClick={() => go(6)}>返回检查</button></div> : <div className="bouncing-hearts"><i>♥</i><i>♥</i><i>♥</i></div>}</div>}
-        {step === 8 && <div className="success-page center-page page-enter"><div className="confetti" aria-hidden="true">✦　♥　✦</div><Character small /><span className="eyebrow">{config.success.eyebrow}</span><h2>{config.success.title}</h2><p className="preline">{config.success.body}</p><p className="soft-copy">{config.success.note}</p><a className="primary-button" href={config.site.profileUrl}>{config.success.profileButton} <span>→</span></a></div>}
+        {step === 8 && <div className="success-page center-page page-enter"><div className="confetti" aria-hidden="true">✦　♥　✦</div><Character small /><span className="eyebrow">{config.success.eyebrow}</span><h2>{config.success.title}</h2><p className="preline">{config.success.body}</p><p className="soft-copy">{demoMode ? "刚才的内容只是演示，没有保存。" : config.success.note}</p>{demoMode ? <button className="primary-button" onClick={restartDemo}>重新体验 <span>↻</span></button> : <a className="primary-button" href={config.site.profileUrl}>{config.success.profileButton} <span>→</span></a>}</div>}
         <footer className="card-footer"><span>made with a little courage</span><span>{step >= 2 && step <= 6 ? `${step - 1} / 5` : "♡"}</span></footer>
       </section>
     </main>

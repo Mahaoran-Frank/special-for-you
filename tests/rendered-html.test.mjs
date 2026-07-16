@@ -30,7 +30,28 @@ test("ships a reusable configuration without a personal Sites project id", async
   assert.doesNotMatch(hosting, /project_id/);
   assert.match(hosting, /"d1": "DB"/);
   assert.match(gitignore, /!\.env\.example/);
+  assert.match(envExample, /^APP_MODE=live$/m);
   assert.match(envExample, /^ADMIN_PASSWORD=/m);
   await access(new URL("../public/character.png", import.meta.url));
   await access(new URL("../public/og.png", import.meta.url));
+});
+
+test("keeps demo deployments isolated from saved drafts, submissions, and admin data", async () => {
+  const [runtimeMode, experience, submissionsApi, adminApi, adminPage] = await Promise.all([
+    readFile(new URL("../lib/runtime-mode.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/invitation-experience.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/submissions/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/admin/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(runtimeMode, /APP_MODE/);
+  assert.match(runtimeMode, /=== "demo"/);
+  assert.match(experience, /demoMode \|\| !clientKey/);
+  assert.match(experience, /演示模式 · 不会保存任何内容/);
+  assert.match(submissionsApi, /if \(isDemoMode\(\)\)/);
+  assert.match(submissionsApi, /status: 403/);
+  assert.match(adminApi, /if \(isDemoMode\(\)\)/);
+  assert.match(adminApi, /status: 404/);
+  assert.match(adminPage, /if \(isDemoMode\(\)\) notFound\(\)/);
 });
