@@ -22,6 +22,7 @@ h2 { font-family:"Songti SC","STSong",serif; font-size:clamp(34px,5vw,58px); lin
 h2 em { color:var(--deep); font-style:normal; }
 .opening-copy>p,.letter-copy>p,.center-page>p { font-family:"Songti SC","STSong",serif; font-size:clamp(18px,2.3vw,24px); line-height:1.8; }
 .soft-copy { color:var(--muted); font-size:14px!important; font-family:inherit!important; }
+.preline { white-space:pre-line; }
 .actions,.form-actions { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:34px; }
 button { border:0; cursor:pointer; transition:transform .2s ease,box-shadow .2s ease,background .2s ease,opacity .2s ease; }
 button:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px solid rgba(223,116,140,.25); outline-offset:3px; }
