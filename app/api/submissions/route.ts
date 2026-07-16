@@ -44,14 +44,14 @@ export async function POST(request: Request) {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(client_key) DO UPDATE SET
       submission_time = excluded.submission_time,
-      invitation_status = CASE WHEN submissions.invitation_status = '已提交' THEN submissions.invitation_status ELSE excluded.invitation_status END,
-      selected_date = CASE WHEN submissions.invitation_status = '已提交' THEN submissions.selected_date ELSE excluded.selected_date END,
-      custom_date = CASE WHEN submissions.invitation_status = '已提交' THEN submissions.custom_date ELSE excluded.custom_date END,
-      selected_food = CASE WHEN submissions.invitation_status = '已提交' THEN submissions.selected_food ELSE excluded.selected_food END,
-      custom_food = CASE WHEN submissions.invitation_status = '已提交' THEN submissions.custom_food ELSE excluded.custom_food END,
-      selected_activities = CASE WHEN submissions.invitation_status = '已提交' THEN submissions.selected_activities ELSE excluded.selected_activities END,
-      custom_activity = CASE WHEN submissions.invitation_status = '已提交' THEN submissions.custom_activity ELSE excluded.custom_activity END,
-      additional_message = CASE WHEN submissions.invitation_status = '已提交' THEN submissions.additional_message ELSE excluded.additional_message END`)
+      invitation_status = excluded.invitation_status,
+      selected_date = excluded.selected_date,
+      custom_date = excluded.custom_date,
+      selected_food = excluded.selected_food,
+      custom_food = excluded.custom_food,
+      selected_activities = excluded.selected_activities,
+      custom_activity = excluded.custom_activity,
+      additional_message = excluded.additional_message`)
       .bind(
         body.clientKey,
         now,

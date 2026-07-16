@@ -54,7 +54,7 @@ function Progress({ step }: { step: number }) {
 export default function InvitationExperience() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [sendError, setSendError] = useState(false);
   const [clientKey, setClientKey] = useState("");
   const [runawayCount, setRunawayCount] = useState(0);
@@ -66,7 +66,6 @@ export default function InvitationExperience() {
     setClientKey(getClientKey());
     const saved = localStorage.getItem("special-invite-draft");
     if (saved) try { setDraft({ ...emptyDraft, ...JSON.parse(saved) }); } catch { /* ignore invalid local draft */ }
-    setSubmitted(localStorage.getItem("special-invite-submitted") === "yes");
   }, []);
 
   useEffect(() => {
@@ -81,6 +80,14 @@ export default function InvitationExperience() {
     go(-1);
     if (!clientKey) return;
     await fetch("/api/submissions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientKey, invitationStatus: "暂未继续" }) }).catch(() => undefined);
+  }
+
+  function returnToOpening() {
+    runawayCountRef.current = 0;
+    suppressRunawayClickRef.current = false;
+    setRunawayCount(0);
+    setRunawayOffset({ x: 0, y: 0 });
+    go(0);
   }
 
   function dodgeDeferredButton(event: React.PointerEvent<HTMLButtonElement>, suppressNextClick = false) {
@@ -104,7 +111,8 @@ export default function InvitationExperience() {
   }
 
   async function submit() {
-    if (submitted) return go(8);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     setSendError(false);
     go(7);
     try {
@@ -125,9 +133,9 @@ export default function InvitationExperience() {
       });
       if (!response.ok) throw new Error("send failed");
       localStorage.setItem("special-invite-submitted", "yes");
-      setSubmitted(true);
       window.setTimeout(() => go(8), 1600);
     } catch {
+      setIsSubmitting(false);
       setSendError(true);
     }
   }
@@ -141,7 +149,7 @@ export default function InvitationExperience() {
           <div className="opening-copy"><span className="eyebrow">A LITTLE NOTE FOR YOU</span><h1>给特别的你<span className="title-dot">。</span></h1><p>有件事想认真，<br />但又不想太严肃地问你。</p><p className="soft-copy">最近发现，有些事情好像更适合和你一起做。</p><p className="nervous-note">此人已紧张到做了一个网页。</p><div className="actions"><button className="primary-button" onClick={() => go(1)}>看看是什么 <span>→</span></button><button className="text-button runaway-button" style={{ transform: `translate(${runawayOffset.x}px, ${runawayOffset.y}px) rotate(${runawayCount % 2 ? 2 : -1}deg)` }} onPointerEnter={(event) => event.pointerType === "mouse" && dodgeDeferredButton(event)} onPointerDown={(event) => event.pointerType !== "mouse" && dodgeDeferredButton(event, true)} onClick={(event) => { if (suppressRunawayClickRef.current) { suppressRunawayClickRef.current = false; event.preventDefault(); return; } if (runawayCountRef.current < 3) event.preventDefault(); else defer(); }}>现在不太方便</button></div></div>
           <Character />
         </div>}
-        {step === -1 && <div className="center-page page-enter"><div className="tiny-envelope">♡</div><span className="eyebrow">TAKE YOUR TIME</span><h2>没关系。</h2><p>等你觉得合适的时候，<br />再慢慢看也可以。</p><p className="soft-copy">这个邀请不会过期。</p><button className="secondary-button" onClick={() => undefined}>先放在这里</button></div>}
+        {step === -1 && <div className="center-page page-enter"><div className="tiny-envelope">♡</div><span className="eyebrow">TAKE YOUR TIME</span><h2>没关系。</h2><p>等你觉得合适的时候，<br />再慢慢看也可以。</p><p className="soft-copy">这个邀请不会过期。</p><button className="secondary-button" onClick={returnToOpening}>我后悔了</button></div>}
         {step === 1 && <div className="letter-page page-enter"><Character small /><div className="letter-copy"><span className="eyebrow">A SMALL INVITATION</span><h2>所以，我想发出一个<br /><em>小小的邀请。</em></h2><p>如果你愿意的话，<br />我们可以找个时间见一面。</p><div className="actions"><button className="primary-button" onClick={() => go(2)}>先看看安排 <span>→</span></button></div></div></div>}
         {step === 2 && <ChoicePage eyebrow="01 · WHEN" title="那你什么时候比较有空？" note="选一个大概日期，或者直接告诉我，都可以。" onBack={() => go(1)} onNext={() => go(3)} nextDisabled={!draft.customDate && !draft.dateNote.trim()}>
           <div className="reveal-fields date-fields"><label>大概日期<input type="date" value={draft.customDate} onChange={(e) => patch({ customDate: e.target.value })} /></label><label>或者直接告诉我<input value={draft.dateNote} onChange={(e) => patch({ dateNote: e.target.value })} placeholder="比如：下周都可以" /></label></div>
@@ -163,7 +171,7 @@ export default function InvitationExperience() {
           <Summary label="吃什么" value={`${draft.food}${draft.customFood ? ` · ${draft.customFood}` : ""}`} onEdit={() => go(3)} />
           <Summary label="做什么" value={`${summaryActivities}${draft.customActivity ? ` · ${draft.customActivity}` : ""}`} onEdit={() => go(4)} />
           <Summary label="补充想法" value={draft.message || "没有补充，留一点空白也很好。"} onEdit={() => go(5)} />
-        </div><div className="form-actions"><button className="secondary-button" onClick={() => go(5)}>我再改一改</button><button className="primary-button" onClick={submit} disabled={submitted}>{submitted ? "已经送达" : "就这样吧"} <span>→</span></button></div></div>}
+        </div><div className="form-actions"><button className="secondary-button" onClick={() => go(5)}>我再改一改</button><button className="primary-button" onClick={submit} disabled={isSubmitting}>{isSubmitting ? "正在保存…" : "确定"} <span>→</span></button></div></div>}
         {step === 7 && <div className="center-page sending-page page-enter"><div className="envelope-animation"><span>♥</span></div><h2>{sendError ? "好像没有成功送达。" : "正在把你的选择送过去…"}</h2>{sendError ? <div className="actions"><button className="primary-button" onClick={submit}>再试一次</button><button className="secondary-button" onClick={() => go(6)}>返回检查</button></div> : <div className="bouncing-hearts"><i>♥</i><i>♥</i><i>♥</i></div>}</div>}
         {step === 8 && <div className="success-page center-page page-enter"><div className="confetti" aria-hidden="true">✦　♥　✦</div><Character small /><span className="eyebrow">DELIVERED WITH CARE</span><h2>收到啦。</h2><p>接下来的事情，<br />就交给我来认真安排。</p><p className="soft-copy">具体安排我会再来找你确认。</p><a className="primary-button" href="https://mahaoran-frank.github.io/">去看看我的主页 <span>→</span></a></div>}
         <footer className="card-footer"><span>made with a little courage</span><span>{step >= 2 && step <= 6 ? `${step - 1} / 5` : "♡"}</span></footer>
