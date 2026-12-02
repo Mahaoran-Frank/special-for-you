@@ -41,3 +41,10 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# static demo build
+/dist-demo/
+
+# Local deployment metadata and development secrets
+/*.qoder.site
+.dev.vars*

@@ -6,15 +6,16 @@ export type InvitationOption = {
 
 /**
  * 修改这个文件，就能完成大部分个性化设置。
- * 图片请替换 public/character.png 与 public/og.png。
+ * 图片请替换 public/character.webp 与 public/og.png（public/character.png 保留为源图）。
  */
 export const invitationConfig = {
   site: {
     title: "给特别的你",
     description: "有件事想认真，但又不想太严肃地问你。",
     language: "zh-CN",
-    characterImage: "/character.png",
-    profileUrl: "https://example.com/",
+    characterImage: "/character.webp",
+    // 留空时，成功页不会显示“去看看我的主页”按钮。
+    profileUrl: "",
   },
   opening: {
     eyebrow: "A LITTLE NOTE FOR YOU",
@@ -41,14 +42,14 @@ export const invitationConfig = {
   },
   schedule: {
     title: "那你什么时候比较有空？",
-    note: "选一个大概日期，或者直接告诉我，都可以。",
+    note: "选一个明天或之后的日期，或者直接告诉我，都可以。",
     dateLabel: "大概日期",
     freeTextLabel: "或者直接告诉我",
     freeTextPlaceholder: "比如：下周都可以",
   },
   food: {
     title: "那我们吃点什么？",
-    note: "选你现在更想吃的就好。",
+    note: "可以多选，也可以不选，交给你决定。",
     otherPlaceholder: "写下你突然想吃的东西",
     otherOptionName: "其他",
     options: [
@@ -62,7 +63,7 @@ export const invitationConfig = {
   },
   activity: {
     title: "吃完以后，想做点什么？",
-    note: "可以多选，不需要只选一个。最多选三个。",
+    note: "可以多选，也可以不选。最多选三个。",
     maxSelections: 3,
     otherPlaceholder: "你也可以提出一个更有意思的计划",
     otherOptionName: "其他",

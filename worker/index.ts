@@ -2,10 +2,10 @@
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
 
-interface Env {
+import { deliverInvitationEmails, type EmailEnvironment } from "../lib/invitation-email";
+
+interface Env extends EmailEnvironment {
   ASSETS: Fetcher;
-  DB: D1Database;
-  APP_MODE?: string;
   ADMIN_PASSWORD?: string;
   IMAGES: {
     input(stream: ReadableStream): {
@@ -28,6 +28,10 @@ interface ExecutionContext {
 // const imageConfig: ImageConfig = { dangerouslyAllowSVG: true };
 
 const worker = {
+  scheduled(_event: unknown, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(deliverInvitationEmails(env));
+  },
+
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 

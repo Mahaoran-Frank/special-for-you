@@ -67,8 +67,8 @@ export default function AdminView() {
               <div className="result-top"><span className={`status ${row.invitation_status === "已提交" ? "done" : "waiting"}`}>{row.invitation_status}</span><time>{new Date(row.submission_time).toLocaleString("zh-CN")}</time></div>
               <dl>
                 <div><dt>时间</dt><dd>{row.selected_date || "—"}{row.custom_date ? ` · ${row.custom_date}` : ""}</dd></div>
-                <div><dt>吃什么</dt><dd>{row.selected_food || "—"}{row.custom_food ? ` · ${row.custom_food}` : ""}</dd></div>
-                <div><dt>做什么</dt><dd>{activities.length ? activities.join("、") : "—"}{row.custom_activity ? ` · ${row.custom_activity}` : ""}</dd></div>
+                <div><dt>吃什么</dt><dd>{row.selected_food || "都可以，你来安排"}{row.custom_food ? ` · ${row.custom_food}` : ""}</dd></div>
+                <div><dt>做什么</dt><dd>{activities.length ? activities.join("、") : "都可以，你来安排"}{row.custom_activity ? ` · ${row.custom_activity}` : ""}</dd></div>
                 <div><dt>悄悄话</dt><dd>{row.additional_message || "没有补充，留一点空白也很好。"}</dd></div>
               </dl>
             </article>

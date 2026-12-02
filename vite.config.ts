@@ -33,7 +33,9 @@ const localBindingConfig = {
     : [],
 };
 
-export default defineConfig(async () => {
+export default defineConfig(async ({ command }) => {
+  const databaseId = process.env.INVITATION_D1_DATABASE_ID;
+  const directDeploy = command === "build" && !!databaseId;
   // Keep Wrangler and Miniflare state project-local. These are non-secret tool
   // settings; application environment belongs in ignored `.env*` files.
   process.env.WRANGLER_WRITE_LOGS ??= "false";
@@ -52,7 +54,21 @@ export default defineConfig(async () => {
       sites(),
       cloudflare({
         viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
-        config: localBindingConfig,
+        config: directDeploy
+          ? {
+              ...localBindingConfig,
+              name: "special-for-you",
+              compatibility_date: "2026-05-15",
+              d1_databases: [{
+                binding: "DB",
+                database_name: process.env.INVITATION_D1_DATABASE_NAME || "special-for-you",
+                database_id: databaseId,
+              }],
+              send_email: [{ name: "INVITATION_EMAIL" }],
+              triggers: { crons: ["*/2 * * * *"] },
+              vars: { APP_MODE: "live" },
+            }
+          : localBindingConfig,
       }),
     ],
   };
